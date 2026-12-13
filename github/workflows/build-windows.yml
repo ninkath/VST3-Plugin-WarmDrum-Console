@@ -1,0 +1,28 @@
+name: Build WarmDrum Console for Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Configure (downloads JUCE)
+        run: cmake -B build -A x64
+
+      - name: Build VST3 and standalone app
+        run: cmake --build build --config Release --target WarmDrum_VST3 WarmDrum_Standalone --parallel
+
+      - name: Upload the finished plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: WarmDrum-Console-Windows
+          path: |
+            build/WarmDrum_artefacts/Release/VST3/
+            build/WarmDrum_artefacts/Release/Standalone/
+          if-no-files-found: error
